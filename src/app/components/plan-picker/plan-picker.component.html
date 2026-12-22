@@ -1,0 +1,71 @@
+<section class="space-y-3">
+  <div class="flex items-end justify-between gap-3">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-widest text-orange-600">Step 1 of 2</p>
+      <h3 class="text-lg font-bold text-gray-800 leading-tight">Choose your plan *</h3>
+      <p class="text-xs text-gray-500 mt-0.5">Higher plans are shown to customers first. You can upgrade any time after approval.</p>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="grid sm:grid-cols-3 gap-3">
+    <div *ngFor="let i of [1,2,3]" class="h-52 rounded-2xl bg-white/70 border-2 border-gray-100 animate-pulse"></div>
+  </div>
+
+  <!-- Plans -->
+  <div *ngIf="!loading" role="radiogroup" aria-label="Subscription plan"
+    class="grid gap-3" [ngClass]="{ 'sm:grid-cols-2': plans.length === 2, 'sm:grid-cols-3': plans.length >= 3 }">
+    <button *ngFor="let p of plans" type="button" role="radio" [attr.aria-checked]="selectedId === p.id" (click)="choose(p)"
+      [class]="selectedId === p.id
+        ? 'border-orange-500 bg-orange-50/70 shadow-lg shadow-orange-500/10 -translate-y-0.5'
+        : 'border-gray-200 bg-white hover:border-orange-300 hover:shadow-md'"
+      class="relative text-left rounded-2xl border-2 overflow-hidden transition-all duration-200 flex flex-col focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-200">
+
+      <span class="h-1.5 w-full bg-gradient-to-r" [ngClass]="theme(p).bar"></span>
+
+      <span class="p-4 flex flex-col gap-3 flex-1">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors"
+            [ngClass]="selectedId === p.id ? 'border-orange-500 bg-orange-500' : 'border-gray-300 bg-white'">
+            <svg *ngIf="selectedId === p.id" class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide truncate" [ngClass]="theme(p).chip">{{ p.name }}</span>
+          <span *ngIf="p.is_popular"
+            class="ml-auto shrink-0 px-2 py-0.5 rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-white text-[9px] font-bold uppercase tracking-wide shadow">
+            Popular
+          </span>
+        </span>
+
+        <span class="block">
+          <span *ngIf="p.is_free" class="text-2xl font-extrabold text-gray-900">Free</span>
+          <span *ngIf="!p.is_free" class="text-2xl font-extrabold text-gray-900">₹{{ p.price | number:'1.0-2' }}</span>
+          <span class="text-xs font-medium text-gray-500"> / {{ period(p) }}</span>
+        </span>
+
+        <span *ngIf="p.tagline" class="block text-xs text-gray-600 leading-snug">{{ p.tagline }}</span>
+
+        <span *ngIf="p.features.length" class="block space-y-1.5 border-t border-gray-100 pt-3">
+          <span *ngFor="let f of features(p)" class="flex items-start gap-1.5 text-xs text-gray-700 leading-snug">
+            <svg class="w-3.5 h-3.5 mt-0.5 shrink-0" [ngClass]="theme(p).check" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>{{ f }}</span>
+          </span>
+          <span *ngIf="hiddenCount(p) > 0" (click)="toggleFeatures(p, $event)"
+            class="inline-block text-[11px] font-semibold text-orange-600 hover:underline cursor-pointer">
+            {{ expanded.has(p.id) ? 'Show less' : '+' + hiddenCount(p) + ' more' }}
+          </span>
+        </span>
+      </span>
+    </button>
+  </div>
+
+  <p *ngIf="showError && !selectedId && !loading" class="text-red-500 text-xs flex items-center gap-1">
+    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+    </svg>
+    <span>Please choose a plan to continue</span>
+  </p>
+</section>
